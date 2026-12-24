@@ -46,7 +46,9 @@ fn store_path(app: &AppHandle) -> CommandResult<PathBuf> {
 ///
 /// On Android and iOS an application's data directory is isolated from other
 /// applications and encrypted at rest by the OS — the same protection a
-/// keychain gives, with no extra dependency.
+/// keychain gives, with no extra dependency. That holds only while the file
+/// stays on the phone, so the Android manifest turns backups off and
+/// `data_extraction_rules.xml` leaves it out of the copy to a new phone.
 ///
 /// On desktop this path only ever holds an explicitly imported kubeconfig. The
 /// default mode stores nothing: the application reads `~/.kube/config`, the

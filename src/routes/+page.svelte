@@ -205,9 +205,10 @@
 					{:else}
 						{updated ? `${updated} ago` : 'no answer'} · {app.namespace || 'all namespaces'}<span
 							class="hidden sm:inline"
-							>{' · '}{#if reading === 'complete'}{overview.probed} kinds probed{:else if overview.coverage && !unread}{overview
-									.coverage.read}/{overview.coverage.total} kinds read{/if}</span
 						>
+							{' · '}{#if reading === 'complete'}{overview.probed} kinds probed{:else if overview.coverage && !unread}{overview
+									.coverage.read}/{overview.coverage.total} kinds read{/if}
+						</span>
 					{/if}
 				</span>
 				<button
@@ -265,9 +266,9 @@
 					{:else if !errors.length && !warnings.length}
 						<span class="font-bold text-foreground">nothing failing</span> in what was read ·
 					{/if}
-					<a href="#events" class="text-foreground hover:text-primary"
-						>{overview.events.length} warning events</a
-					>
+					<a href="#events" class="text-foreground hover:text-primary">
+						{overview.events.length} warning events
+					</a>
 					{#if overview.capacity}
 						· {overview.capacity.pods.running} pods running · {overview.capacity.nodes.length}
 						{overview.capacity.nodes.length === 1 ? 'node' : 'nodes'}
@@ -308,11 +309,11 @@
 								<!-- The names a RoleBinding has to carry, prefix included,
 								     each on its own line so a long group list stays legible. -->
 								<span class="mt-1 block">user <span class="font-bold">{actingAs.user}</span></span>
-								<span class="block"
-									>groups <span class="font-bold"
-										>{actingAs.groups.length ? actingAs.groups.join(', ') : 'none'}</span
-									></span
-								>
+								<span class="block">
+									groups <span class="font-bold">
+										{actingAs.groups.length ? actingAs.groups.join(', ') : 'none'}
+									</span>
+								</span>
 							{/if}
 							<span class="mt-1 block">Bind a role to one of these names, then refresh.</span>
 						</p>
@@ -357,8 +358,10 @@
 				<button
 					type="button"
 					class="relative text-primary underline after:absolute after:-inset-3"
-					onclick={() => enterDemo(resolve('/'))}>Try the demo</button
-				>: an invented one, with nine things to repair.
+					onclick={() => enterDemo(resolve('/'))}
+				>
+					Try the demo
+				</button>: an invented one, with nine things to repair.
 			</p>
 		{/if}
 

@@ -5,6 +5,8 @@
 	import { getTransport } from '$lib/transport';
 	import { getAppState } from '$lib/stores/context';
 	import type { HandsetIdentity } from '$lib/server/handset';
+	import type { PairingLink } from '$lib/pairing-link';
+	import ScanPairing from '$lib/components/ScanPairing.svelte';
 	import * as Card from '$lib/components/ui/card';
 	import * as Field from '$lib/components/ui/field';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog';
@@ -16,6 +18,7 @@
 	import { Separator } from '$lib/components/ui/separator';
 	import CheckIcon from '@lucide/svelte/icons/check';
 	import PlugIcon from '@lucide/svelte/icons/plug-zap';
+	import ScanIcon from '@lucide/svelte/icons/scan-qr-code';
 
 	const transport = getTransport();
 	const app = getAppState();
@@ -31,6 +34,7 @@
 	let pairHost = $state('');
 	let pairCode = $state('');
 	let pairing = $state(false);
+	let scanning = $state(false);
 	/** Who this phone became, as the apiserver confirmed it. */
 	let paired = $state<HandsetIdentity | undefined>(undefined);
 
@@ -78,6 +82,13 @@
 		} finally {
 			pairing = false;
 		}
+	}
+
+	/** Into the two fields as well: they say which address is being called. */
+	function scanned(link: PairingLink) {
+		pairHost = link.host;
+		pairCode = link.code;
+		void pair();
 	}
 
 	const active = $derived(contexts.find((c) => c.name === current));
@@ -263,13 +274,18 @@
 			{/if}
 		{:else}
 			<p class="text-xs text-muted-foreground">
-				No context yet. Import the kubeconfig you use from your machine.
+				No cluster yet. Scan a pairing code, or import a kubeconfig.
 			</p>
 		{/if}
 
+		<Button size="sm" disabled={pairing} onclick={() => (scanning = true)}>
+			<ScanIcon data-icon="inline-start" />
+			Scan a pairing code
+		</Button>
+
 		<Field.FieldGroup>
 			<Field.Field>
-				<Field.FieldLabel for="pair-host">Pair with the web application</Field.FieldLabel>
+				<Field.FieldLabel for="pair-host">Or type the address and the code</Field.FieldLabel>
 				<Input
 					id="pair-host"
 					bind:value={pairHost}
@@ -281,6 +297,7 @@
 				<Input
 					id="pair-code"
 					bind:value={pairCode}
+					aria-label="Pairing code"
 					placeholder="ABC-DEF-GHJ"
 					autocapitalize="characters"
 					spellcheck="false"
@@ -292,7 +309,12 @@
 			</Field.Field>
 		</Field.FieldGroup>
 
-		<Button size="sm" disabled={pairing || !pairHost.trim() || !pairCode.trim()} onclick={pair}>
+		<Button
+			size="sm"
+			variant="outline"
+			disabled={pairing || !pairHost.trim() || !pairCode.trim()}
+			onclick={pair}
+		>
 			{#if pairing}<Spinner data-icon="inline-start" />{/if}
 			Pair
 		</Button>
@@ -301,8 +323,9 @@
 			<p class="text-xs text-muted-foreground">
 				Paired as <span class="font-bold break-all text-foreground">{paired.user}</span>, with the
 				groups
-				<span class="font-bold break-all text-foreground">{paired.groups.join(', ') || 'none'}</span
-				>.
+				<span class="font-bold break-all text-foreground">
+					{paired.groups.join(', ') || 'none'}
+				</span>.
 				{#if paired.leftOut.length}
 					Left out, this phone may not borrow them: {paired.leftOut.join(', ')}.
 				{/if}
@@ -345,6 +368,8 @@
 		</div>
 	</Card.Content>
 </Card.Root>
+
+<ScanPairing bind:open={scanning} onread={scanned} />
 
 <AlertDialog.Root bind:open={confirmForget}>
 	<AlertDialog.Content>

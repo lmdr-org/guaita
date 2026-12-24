@@ -64,8 +64,9 @@
 			<h1 class="text-xl font-bold">
 				<span class="text-primary">kinds</span><span
 					class="text-base font-normal text-muted-foreground"
-					>[{app.discovery?.all.length ?? '…'}]</span
 				>
+					[{app.discovery?.all.length ?? '…'}]
+				</span>
 			</h1>
 			<label
 				class="flex h-10 items-center gap-2 rounded-[2px] border border-rule px-2.5 focus-within:border-primary md:max-w-md"

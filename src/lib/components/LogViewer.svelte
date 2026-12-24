@@ -220,8 +220,10 @@
 			{#each visible as line, i (i)}
 				<div class="break-all whitespace-pre-wrap">
 					{#each segments(line) as part, j (j)}{#if part.hit}<mark
-								class="rounded-[2px] bg-warning/30 text-foreground">{part.text}</mark
-							>{:else}{part.text}{/if}{/each}
+								class="rounded-[2px] bg-warning/30 text-foreground"
+							>
+								{part.text}
+							</mark>{:else}{part.text}{/if}{/each}
 				</div>
 			{:else}
 				<p class="p-2 text-muted-foreground">

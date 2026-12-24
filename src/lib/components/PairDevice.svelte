@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import type { HandsetIdentity } from '$lib/server/handset';
+	import { pairingLink } from '$lib/pairing-link';
+	import PairingQr from '$lib/components/PairingQr.svelte';
 	import * as Card from '$lib/components/ui/card';
 	import { Button } from '$lib/components/ui/button';
 	import { Spinner } from '$lib/components/ui/spinner';
@@ -14,9 +16,8 @@
 	 * rendering a cluster credential would make every photograph of the screen a
 	 * compromise. The phone redeems the code over TLS instead.
 	 *
-	 * Printed and not drawn as a QR: nothing on the phone opens a `guaita://`
-	 * link yet, and a code that invites a scan leading nowhere wastes a good part
-	 * of its ninety seconds.
+	 * The QR says the same two things as the text beside it, the address and the
+	 * code, and nothing more: it spares the typing, it does not carry a credential.
 	 */
 
 	let code = $state<string | undefined>(undefined);
@@ -87,16 +88,22 @@
 
 		{#if code && handset}
 			<p class="text-xs text-muted-foreground">
-				In the application: settings, cluster, then type these two.
+				In the application: settings, cluster, scan this code. Or type the address and the code.
 			</p>
-			<dl class="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 gap-y-1">
-				<dt class="text-xs text-muted-foreground">address</dt>
-				<dd class="truncate text-sm font-bold">{location.host}</dd>
-				<dt class="text-xs text-muted-foreground">code</dt>
-				<dd class="text-xl font-bold tracking-widest text-primary">{code}</dd>
-				<dt class="text-xs text-muted-foreground">expires</dt>
-				<dd class="text-sm">in {remaining}s</dd>
-			</dl>
+			<div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+				<PairingQr
+					text={pairingLink({ host: location.host, code })}
+					label="QR code of the address and the pairing code"
+				/>
+				<dl class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 gap-y-1">
+					<dt class="text-xs text-muted-foreground">address</dt>
+					<dd class="text-sm font-bold break-all">{location.host}</dd>
+					<dt class="text-xs text-muted-foreground">code</dt>
+					<dd class="text-xl font-bold tracking-widest text-primary">{code}</dd>
+					<dt class="text-xs text-muted-foreground">expires</dt>
+					<dd class="text-sm">in {remaining}s</dd>
+				</dl>
+			</div>
 
 			<!-- Who the phone will be, before it is: the only place where a group
 			     left out can still be put right. -->

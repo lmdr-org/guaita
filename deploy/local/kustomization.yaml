@@ -18,4 +18,4 @@ resources:
 images:
   - name: guaita
     newName: ghcr.io/lmdr-org/guaita
-    newTag: '0.1.0'
+    newTag: '0.1.1'

@@ -95,8 +95,8 @@ The native application talks to the apiserver directly, with no server in
 between. That is the point: a dashboard hosted in the cluster goes down with it.
 
 It reads `~/.kube/config` on a desktop, or a kubeconfig you import. A phone can
-also be **paired** from the web version: the settings show a code, the phone
-exchanges it for a token that expires and can only act as you. See
+also be **paired** from the web version: the settings show a QR code, the phone
+scans it and gets a token that expires and can only act as you. See
 `PAIRING_ENABLED` in [`.env.example`](.env.example).
 
 There is no package to download yet: it is built from here, with

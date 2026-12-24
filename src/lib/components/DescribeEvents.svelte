@@ -77,9 +77,9 @@
 	style="font-size: {app.fonts.events.size}px; font-family: {app.fonts.events.family};"
 >
 	<h3 class="pane-title">
-		events{#if events?.length}<span class="font-normal text-muted-foreground"
-				>[{events.length}]</span
-			>{/if}
+		events{#if events?.length}<span class="font-normal text-muted-foreground">
+				[{events.length}]
+			</span>{/if}
 	</h3>
 
 	{#if unavailable}

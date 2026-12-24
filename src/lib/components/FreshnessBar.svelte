@@ -36,8 +36,9 @@
 		{/if}
 		<span class="min-w-0 flex-1 truncate">{message}</span>
 		{#if onretry}
-			<Button variant="ghost" size="sm" class="h-6 px-2 text-xs" onclick={onretry}>Reprendre</Button
-			>
+			<Button variant="ghost" size="sm" class="h-6 px-2 text-xs" onclick={onretry}>
+				Reprendre
+			</Button>
 		{/if}
 	</div>
 {/if}

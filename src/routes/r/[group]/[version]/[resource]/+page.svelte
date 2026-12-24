@@ -366,10 +366,11 @@
 		<h1 class="min-w-0 flex-1 truncate text-xl font-bold">
 			<span class="text-primary">{title}</span><span
 				class="text-base font-normal text-muted-foreground"
-				>({scopeLabel})[{rows.length}{rows.length !== watch.rows.length
-					? `/${watch.rows.length}`
-					: ''}]</span
 			>
+				({scopeLabel})[{rows.length}{rows.length !== watch.rows.length
+					? `/${watch.rows.length}`
+					: ''}]
+			</span>
 		</h1>
 		<button
 			type="button"

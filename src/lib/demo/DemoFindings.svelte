@@ -44,9 +44,9 @@
 					<span class="min-w-0">
 						<span class={repaired ? 'text-muted-foreground' : 'text-foreground'}>{fault.clue}</span>
 						{#if repaired}
-							<span class="block"
-								><span class="font-bold text-success">repaired</span> · {fault.answer}</span
-							>
+							<span class="block">
+								<span class="font-bold text-success">repaired</span> · {fault.answer}
+							</span>
 						{/if}
 					</span>
 				</li>

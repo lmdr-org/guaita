@@ -195,9 +195,9 @@
 				{name}
 			</h1>
 			<p class="truncate text-xs text-muted-foreground">
-				<a href={resourceListHref(gvr)} class="font-semibold text-primary hover:underline"
-					>{resource?.kind ?? gvr.resource}</a
-				>({namespace ?? 'cluster'})
+				<a href={resourceListHref(gvr)} class="font-semibold text-primary hover:underline">
+					{resource?.kind ?? gvr.resource}
+				</a>({namespace ?? 'cluster'})
 			</p>
 		</div>
 		{#if health}

@@ -86,9 +86,9 @@
 			{#if graph.omitted > 0}
 				<Alert.Root>
 					<TriangleAlertIcon />
-					<Alert.Title
-						>Showing {graph.nodes.length} of {graph.nodes.length + graph.omitted} objects</Alert.Title
-					>
+					<Alert.Title>
+						Showing {graph.nodes.length} of {graph.nodes.length + graph.omitted} objects
+					</Alert.Title>
 					<Alert.Description>
 						What is broken comes first, with everything above it. Pick a namespace in the header to
 						see the rest.
