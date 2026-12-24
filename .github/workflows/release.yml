@@ -51,10 +51,22 @@ jobs:
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
+      # On a public repository this action attaches, by default, a provenance that
+      # holds the whole GitHub event, the account's e-mail address included; the
+      # build record and the log's metadata can carry it too. None of them leaves.
       - uses: docker/build-push-action@v7
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: false
+          BUILDX_METADATA_PROVENANCE: disabled
         with:
           context: .
+          provenance: false
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+      - name: The image was published alone, without an attestation
+        run: |
+          docker buildx imagetools inspect --raw "ghcr.io/$GITHUB_REPOSITORY:${GITHUB_REF_NAME#v}" > index.json
+          grep -q '"linux"' index.json
+          ! grep -q 'attestation-manifest' index.json
