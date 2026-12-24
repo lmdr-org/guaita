@@ -177,7 +177,9 @@ files for Tauri and for the demo.
 
 The visual rules are in [`DESIGN.md`](DESIGN.md).
 
-## Fonts
+## Licence
+
+[Apache License 2.0](LICENSE). Copyright 2026 lmdr-org.
 
 CaskaydiaCove Nerd Font Mono is bundled, under the SIL Open Font License: see
 [`static/fonts`](static/fonts). The other work this repository contains is in

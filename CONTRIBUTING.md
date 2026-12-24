@@ -43,4 +43,5 @@ in a real browser.
 - [`DESIGN.md`](DESIGN.md) decides how it looks.
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org): what
-changed in the title, why in the body.
+changed in the title, why in the body. What you send is published under the
+[licence](LICENSE) of this repository.

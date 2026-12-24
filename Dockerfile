@@ -56,7 +56,7 @@ COPY --from=build --chown=root:root /app/package.json ./package.json
 # `adapter-node` serves HTTP only, so `exec` cannot live in a route.
 COPY --from=build --chown=root:root /app/server.js ./server.js
 COPY --from=build --chown=root:root /app/server ./server
-COPY --from=build --chown=root:root /app/THIRD-PARTY-NOTICES.md ./
+COPY --from=build --chown=root:root /app/LICENSE /app/THIRD-PARTY-NOTICES.md ./
 
 USER 10001
 EXPOSE 3000
