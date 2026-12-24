@@ -1,0 +1,21 @@
+# Guaita for one person: read-only, reached through `kubectl port-forward`.
+#
+#   kubectl apply -k deploy/local
+#   kubectl -n guaita port-forward svc/guaita 3000:80
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: guaita
+
+resources:
+  - namespace.yaml
+  - account.yaml
+  - deployment.yaml
+  - service.yaml
+  - networkpolicy.yaml
+
+# One version, on purpose: `latest` changes under you. To run your own build,
+# push it where your cluster can pull it from and name it here.
+images:
+  - name: guaita
+    newName: ghcr.io/lmdr-org/guaita
+    newTag: '0.1.0'

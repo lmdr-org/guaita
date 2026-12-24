@@ -1,0 +1,15 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!--
+        Base application theme.
+
+        `windowBackground` is what the system paints between the activity
+        starting and the webview producing its first frame. It is set here for
+        the very first moment, and again from MainActivity.onCreate once the
+        stored preference has been read — the theme resource cannot follow that
+        preference, because day/night resource qualifiers track the OS and the
+        application's own choice lives in the webview's local storage.
+    -->
+    <style name="Theme.guaita" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+    </style>
+</resources>

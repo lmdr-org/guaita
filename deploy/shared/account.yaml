@@ -1,0 +1,48 @@
+# The account may impersonate the people and the groups named here, and nothing
+# else. `resourceNames` is what makes it harmless: without it, it could
+# impersonate `system:masters`, and with it anybody who reaches the pod.
+#
+# The names are IMPERSONATE_PREFIX, then what your proxy sends. The apiserver
+# refuses a request whole when one group is not listed: `IMPERSONATE_GROUPS`, in
+# `identity.yaml`, must hold the same groups, without the prefix.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: guaita-impersonator
+rules:
+  - apiGroups: ['']
+    resources: ['users']
+    resourceNames: ['oidc:ada', 'oidc:grace']
+    verbs: ['impersonate']
+  - apiGroups: ['']
+    resources: ['groups']
+    resourceNames: ['oidc:ops']
+    verbs: ['impersonate']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: guaita-impersonator
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: guaita-impersonator
+subjects:
+  - kind: ServiceAccount
+    name: guaita
+    namespace: guaita
+---
+# What these people may do, terminal included. `edit` leaves out nodes, custom
+# resources and RBAC; bind the group to a wider role if they need them.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: guaita-ops
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: edit
+subjects:
+  - kind: Group
+    name: oidc:ops
+    apiGroup: rbac.authorization.k8s.io

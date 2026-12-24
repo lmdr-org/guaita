@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Guaita">
+	<rect width="512" height="512" rx="112" fill="#0b0f12"/>
+	<!-- The lid: an almond drawn as one rule, the way a terminal draws a frame. -->
+	<path d="M40 256 C 136 104, 376 104, 472 256 C 376 408, 136 408, 40 256 Z" fill="none" stroke="#5fd7ff" stroke-width="28"/>
+	<!-- The iris is the Kubernetes heptagon; the pupil is a block cursor, cut out
+	     of it. What the eye watches is a cluster, and it watches from a prompt. -->
+	<polygon points="256.0,176.0 318.5,206.1 334.0,273.8 290.7,328.1 221.3,328.1 178.0,273.8 193.5,206.1" fill="#5fd7ff"/>
+	<rect x="238" y="220" width="36" height="72" fill="#0b0f12"/>
+</svg>

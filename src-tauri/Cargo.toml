@@ -1,0 +1,59 @@
+[package]
+name = "guaita"
+version = "0.1.0"
+description = "Kubernetes dashboard for phone and desktop"
+authors = ["lmdr-org"]
+edition = "2021"
+rust-version = "1.82"
+
+[lib]
+# Library crate name: on mobile, Tauri v2 starts the application through this
+# library rather than through the binary. The `_lib` suffix avoids a name clash
+# with the binary on Windows.
+name = "guaita_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
+tauri-plugin-os = "2"
+
+# rustls rather than OpenSSL: Android and iOS have no painless OpenSSL
+# toolchain, and rustls builds for all four ABIs with no system dependency.
+# `ws` pulls tokio-tungstenite and is what makes `pods/exec` reachable: the
+# subresource speaks the channel protocol over a WebSocket, not over HTTP.
+# `ring` is not optional in practice. kube pulls rustls with
+# `default-features = false`, which compiles it *without any crypto provider*;
+# `ClientConfig::builder()` then panics at runtime with "no process-level
+# CryptoProvider available". Inside a Tauri command that panic never reaches the
+# webview — the invoke promise simply never settles, and the UI spins forever.
+#
+# `ring` rather than `aws-lc-rs`: the latter needs a C toolchain and cmake, which
+# cross-compiling to aarch64-android turns into an afternoon.
+kube = { version = "4", default-features = false, features = [
+    "client",
+    "rustls-tls",
+    "ring",
+    "ws",
+] }
+k8s-openapi = { version = "0.28", features = ["latest"] }
+
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "io-util", "sync", "time"] }
+futures = "0.3"
+# Direct only to install the crypto provider at startup; the TLS stack itself
+# belongs to kube. Same `ring` backend, so nothing is duplicated.
+rustls = { version = "0.23", default-features = false, features = ["ring"] }
+http = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4"] }
+thiserror = "2"
+
+
+[features]
+# Used by `tauri build --debug` to keep the devtools.
+custom-protocol = ["tauri/custom-protocol"]

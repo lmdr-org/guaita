@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: guaita
+spec:
+  template:
+    spec:
+      containers:
+        - name: app
+          env:
+            - name: TRUST_AUTH_HEADERS
+              value: 'true'
+            # authentik, oauth2-proxy or authelia. For another one, name its
+            # headers with AUTH_HEADER_USER and AUTH_HEADER_GROUPS.
+            - name: AUTH_PROXY
+              value: oauth2-proxy
+            - name: IMPERSONATE_USERS
+              value: 'true'
+            - name: IMPERSONATE_PREFIX
+              value: 'oidc:'
+            - name: IMPERSONATE_GROUPS
+              value: ops

@@ -1,0 +1,23 @@
+{
+	"name": "Guaita",
+	"short_name": "Guaita",
+	"description": "Kubernetes dashboard for phone and desktop",
+	"start_url": ".",
+	"scope": ".",
+	"display": "standalone",
+	"orientation": "portrait-primary",
+	"background_color": "#0b0f12",
+	"theme_color": "#0b0f12",
+	"categories": ["developer", "utilities"],
+	"icons": [
+		{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+		{ "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+		{
+			"src": "icon-maskable-512.png",
+			"sizes": "512x512",
+			"type": "image/png",
+			"purpose": "maskable"
+		},
+		{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+	]
+}

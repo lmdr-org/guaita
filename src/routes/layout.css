@@ -1,0 +1,440 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn-svelte/tailwind.css';
+
+/* Bundled so the shell looks the same everywhere.
+   
+   `local()` first: a desktop that already has the font installed uses its own
+   copy and downloads nothing. The Android webview only sees system fonts, so
+   there the `url()` is what makes it work at all.
+   
+   `font-display: block` and not `swap`: xterm measures a character cell once,
+   at startup, and a font that arrives afterwards leaves every column off by a
+   fraction. A brief invisible pause beats a terminal whose grid does not line
+   up with its own text.
+   
+   Two files for each weight. The `-text` one holds what the application writes,
+   in 43 KiB; the whole font, thirty times that, is only fetched when a prompt
+   draws an icon or a log speaks Greek. `scripts/subset-fonts.mjs` cuts the
+   first out of the second, from the ranges written here. */
+@font-face {
+	font-family: 'CaskaydiaCove Nerd Font Mono';
+	font-style: normal;
+	font-weight: 400;
+	font-display: block;
+	src:
+		local('CaskaydiaCove Nerd Font Mono'),
+		local('CaskaydiaCoveNFM-Regular'),
+		url('/fonts/CaskaydiaCoveNerdFontMono-Regular-text.woff2') format('woff2');
+	unicode-range:
+		U+0020-007E, U+00A0-017F, U+0192, U+02C6-02DD, U+0300-036F, U+2000-206F, U+20AC, U+2116-2122,
+		U+2190-23FF, U+2500-25FF, U+2700-27BF;
+}
+
+@font-face {
+	font-family: 'CaskaydiaCove Nerd Font Mono';
+	font-style: normal;
+	font-weight: 700;
+	font-display: block;
+	src:
+		local('CaskaydiaCove Nerd Font Mono Bold'),
+		local('CaskaydiaCoveNFM-Bold'),
+		url('/fonts/CaskaydiaCoveNerdFontMono-Bold-text.woff2') format('woff2');
+	unicode-range:
+		U+0020-007E, U+00A0-017F, U+0192, U+02C6-02DD, U+0300-036F, U+2000-206F, U+20AC, U+2116-2122,
+		U+2190-23FF, U+2500-25FF, U+2700-27BF;
+}
+
+@font-face {
+	font-family: 'CaskaydiaCove Nerd Font Mono';
+	font-style: normal;
+	font-weight: 400;
+	font-display: block;
+	src:
+		local('CaskaydiaCove Nerd Font Mono'),
+		local('CaskaydiaCoveNFM-Regular'),
+		url('/fonts/CaskaydiaCoveNerdFontMono-Regular.woff2') format('woff2');
+	unicode-range: U+0370-052F, U+1E00-1FFF, U+2800-28FF, U+E000-F8FF, U+F0000-FFFFD;
+}
+
+@font-face {
+	font-family: 'CaskaydiaCove Nerd Font Mono';
+	font-style: normal;
+	font-weight: 700;
+	font-display: block;
+	src:
+		local('CaskaydiaCove Nerd Font Mono Bold'),
+		local('CaskaydiaCoveNFM-Bold'),
+		url('/fonts/CaskaydiaCoveNerdFontMono-Bold.woff2') format('woff2');
+	unicode-range: U+0370-052F, U+1E00-1FFF, U+2800-28FF, U+E000-F8FF, U+F0000-FFFFD;
+}
+
+@custom-variant dark (&:is(.dark *));
+
+/* --------------------------------------------------------------------------
+ * Terminal Native
+ *
+ * The whole application is one terminal grid: the shell's own face,
+ * CaskaydiaCove, for every glyph, panes drawn as 1px rules, square cells, and
+ * the xterm-256 inks every k9s user already reads without thinking: 81 cyan for the prompt and the cursor,
+ * 203 red, 221 yellow, 114 green, 177 violet.
+ *
+ * Dark is the default because the scene is on-call: a phone at night, eyes
+ * adjusted to the dark. Light is the same grid printed on cool paper, with
+ * every ink deepened until it clears 4.5:1.
+ * -------------------------------------------------------------------------- */
+:root {
+	--background: #f4f6f8;
+	--foreground: oklch(0.22 0.015 240);
+	--card: #fbfcfd;
+	--card-foreground: oklch(0.22 0.015 240);
+	--popover: #fbfcfd;
+	--popover-foreground: oklch(0.22 0.015 240);
+	--primary: oklch(0.5 0.115 228);
+	--primary-foreground: #ffffff;
+	--secondary: oklch(0.925 0.006 240);
+	--secondary-foreground: oklch(0.25 0.015 240);
+	--muted: oklch(0.93 0.006 240);
+	--muted-foreground: oklch(0.47 0.016 240);
+	--accent: oklch(0.915 0.02 228);
+	--accent-foreground: oklch(0.22 0.015 240);
+	--destructive: oklch(0.54 0.2 27);
+	--border: oklch(0.82 0.01 240);
+	--input: oklch(0.8 0.01 240);
+	--ring: oklch(0.5 0.115 228);
+	--chart-1: oklch(0.5 0.115 228);
+	--chart-2: oklch(0.52 0.14 150);
+	--chart-3: oklch(0.6 0.14 75);
+	--chart-4: oklch(0.52 0.2 310);
+	--chart-5: oklch(0.54 0.2 27);
+	--radius: 0.075rem;
+	--sidebar: #eef1f4;
+	--sidebar-foreground: oklch(0.22 0.015 240);
+	--sidebar-primary: oklch(0.5 0.115 228);
+	--sidebar-primary-foreground: #ffffff;
+	--sidebar-accent: oklch(0.915 0.02 228);
+	--sidebar-accent-foreground: oklch(0.22 0.015 240);
+	--sidebar-border: oklch(0.82 0.01 240);
+	--sidebar-ring: oklch(0.5 0.115 228);
+
+	/* The terminal's own vocabulary. `--ghost` is an unlit cell: drawn, never
+	   hidden, so a zero reads as "checked, nothing there". */
+	--rule: oklch(0.8 0.01 240);
+	--ghost: oklch(0.86 0.008 240);
+	--ghost-ink: oklch(0.62 0.01 240);
+	--cursor: oklch(0.5 0.115 228);
+	--cursor-foreground: #ffffff;
+}
+
+.dark {
+	--background: #0b0f12;
+	--foreground: oklch(0.9 0.01 240);
+	--card: #0f1418;
+	--card-foreground: oklch(0.9 0.01 240);
+	--popover: #12181d;
+	--popover-foreground: oklch(0.9 0.01 240);
+	--primary: oklch(0.83 0.125 220);
+	--primary-foreground: #0b0f12;
+	--secondary: oklch(0.24 0.012 240);
+	--secondary-foreground: oklch(0.9 0.01 240);
+	--muted: oklch(0.225 0.011 240);
+	--muted-foreground: oklch(0.67 0.014 240);
+	--accent: oklch(0.27 0.035 225);
+	--accent-foreground: oklch(0.95 0.01 240);
+	--destructive: oklch(0.7 0.19 25);
+	--border: oklch(0.33 0.014 240);
+	--input: oklch(0.36 0.014 240);
+	--ring: oklch(0.83 0.125 220);
+	--chart-1: oklch(0.83 0.125 220);
+	--chart-2: oklch(0.82 0.14 145);
+	--chart-3: oklch(0.89 0.14 90);
+	--chart-4: oklch(0.75 0.16 310);
+	--chart-5: oklch(0.7 0.19 25);
+	--sidebar: #090c0f;
+	--sidebar-foreground: oklch(0.9 0.01 240);
+	--sidebar-primary: oklch(0.83 0.125 220);
+	--sidebar-primary-foreground: #0b0f12;
+	--sidebar-accent: oklch(0.27 0.035 225);
+	--sidebar-accent-foreground: oklch(0.95 0.01 240);
+	--sidebar-border: oklch(0.3 0.014 240);
+	--sidebar-ring: oklch(0.83 0.125 220);
+
+	--rule: oklch(0.33 0.014 240);
+	--ghost: oklch(0.3 0.012 240);
+	--ghost-ink: oklch(0.52 0.012 240);
+	--cursor: oklch(0.83 0.125 220);
+	--cursor-foreground: #0b0f12;
+}
+
+@theme inline {
+	--font-sans: 'CaskaydiaCove Nerd Font Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+	--color-sidebar-ring: var(--sidebar-ring);
+	--color-sidebar-border: var(--sidebar-border);
+	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+	--color-sidebar-accent: var(--sidebar-accent);
+	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+	--color-sidebar-primary: var(--sidebar-primary);
+	--color-sidebar-foreground: var(--sidebar-foreground);
+	--color-sidebar: var(--sidebar);
+	--color-chart-5: var(--chart-5);
+	--color-chart-4: var(--chart-4);
+	--color-chart-3: var(--chart-3);
+	--color-chart-2: var(--chart-2);
+	--color-chart-1: var(--chart-1);
+	--color-ring: var(--ring);
+	--color-input: var(--input);
+	--color-border: var(--border);
+	--color-destructive: var(--destructive);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-accent: var(--accent);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-muted: var(--muted);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-secondary: var(--secondary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-primary: var(--primary);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-popover: var(--popover);
+	--color-card-foreground: var(--card-foreground);
+	--color-card: var(--card);
+	--color-foreground: var(--foreground);
+	--color-background: var(--background);
+	--color-rule: var(--rule);
+	--color-ghost: var(--ghost);
+	--color-cursor: var(--cursor);
+	--color-cursor-foreground: var(--cursor-foreground);
+	--radius-sm: calc(var(--radius) * 0.6);
+	--radius-md: calc(var(--radius) * 0.8);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) * 1.4);
+	--radius-2xl: calc(var(--radius) * 1.8);
+	--radius-3xl: calc(var(--radius) * 2.2);
+	--radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+	* {
+		@apply border-border outline-ring/50;
+	}
+	body {
+		@apply bg-background text-foreground;
+	}
+	html {
+		@apply font-sans;
+	}
+}
+
+/* --------------------------------------------------------------------------
+ * Kubernetes states
+ *
+ * `destructive` covers failure; the terminal adds the other three inks a
+ * cluster speaks in. `progressing` is its own colour — xterm 177 — because a
+ * rollout in flight is something you watch, not something you fix.
+ * -------------------------------------------------------------------------- */
+:root {
+	--success: oklch(0.5 0.13 150);
+	--success-foreground: #ffffff;
+	/* Measured, not chosen: on the paper ground an amber has to drop to L 0.56
+	   before `text-warning` at text-xs clears 4.5:1. */
+	--warning: oklch(0.56 0.13 70);
+	--warning-foreground: #ffffff;
+	--progressing: oklch(0.5 0.19 310);
+	--meter: oklch(0.5 0.115 228);
+}
+
+.dark {
+	--success: oklch(0.82 0.14 145);
+	--success-foreground: #0b0f12;
+	--warning: oklch(0.88 0.14 90);
+	--warning-foreground: #0b0f12;
+	--progressing: oklch(0.76 0.15 310);
+	--meter: oklch(0.83 0.125 220);
+}
+
+@theme inline {
+	--color-meter: var(--meter);
+	--color-success: var(--success);
+	--color-success-foreground: var(--success-foreground);
+	--color-warning: var(--warning);
+	--color-warning-foreground: var(--warning-foreground);
+	--color-progressing: var(--progressing);
+	--font-mono: 'CaskaydiaCove Nerd Font Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+/* --------------------------------------------------------------------------
+ * The grid
+ *
+ * Browser surfaces the page did not draw still belong to the terminal:
+ * selection is the cursor ink, the caret is the prompt's, scrollbars are a
+ * rule-thin track. Ligatures are off: an identifier has to read exactly as
+ * `kubectl` prints it, and `->` in a log line is two characters.
+ * -------------------------------------------------------------------------- */
+@layer base {
+	html {
+		font-variant-ligatures: none;
+		font-feature-settings: 'calt' 0;
+		font-variant-numeric: tabular-nums;
+	}
+
+	::selection {
+		background: color-mix(in oklab, var(--cursor) 38%, transparent);
+		color: var(--foreground);
+	}
+
+	input,
+	textarea,
+	[contenteditable] {
+		caret-color: var(--cursor);
+	}
+
+	* {
+		scrollbar-width: thin;
+		scrollbar-color: var(--rule) transparent;
+	}
+
+	:focus-visible {
+		outline: 1px solid var(--ring);
+		outline-offset: 1px;
+	}
+
+	a {
+		text-underline-offset: 0.2em;
+	}
+}
+
+/* A pane: the box-drawn frame of a TUI, with its title set into the top rule
+   the way k9s prints ` Pods(all)[116] `. The title's background is the
+   pane's ground, so the rule appears to stop on either side of it. */
+@utility pane {
+	position: relative;
+	border: 1px solid var(--rule);
+	background: var(--pane-ground, var(--background));
+}
+
+@utility pane-title {
+	position: absolute;
+	top: 0;
+	left: 0.625rem;
+	translate: 0 -50%;
+	display: inline-flex;
+	align-items: baseline;
+	gap: 0.375rem;
+	max-width: calc(100% - 1.25rem);
+	padding-inline: 0.375rem;
+	background: var(--pane-ground, var(--background));
+	font-size: 0.8125rem;
+	line-height: 1.25rem;
+	font-weight: 600;
+	white-space: nowrap;
+	color: var(--primary);
+}
+
+/* A key the user can press — or, on a phone, a target shaped like one. The
+   heavier bottom edge is the keycap's own; it is structure, not a shadow. */
+@utility keycap {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 1.375rem;
+	height: 1.375rem;
+	padding-inline: 0.3125rem;
+	border: 1px solid var(--rule);
+	border-bottom-width: 2px;
+	border-radius: 0.125rem;
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: 1;
+	color: var(--primary);
+	background: var(--card);
+}
+
+/* Unlit: a zero that was checked. Dimmer than any live figure, still
+   readable — it is an answer, not a placeholder. */
+@utility ghost {
+	color: var(--ghost-ink);
+}
+
+@keyframes cursor-blink {
+	0%,
+	55% {
+		opacity: 1;
+	}
+	56%,
+	100% {
+		opacity: 0;
+	}
+}
+
+@utility blink {
+	animation: cursor-blink 1.1s steps(1, end) infinite;
+
+	@media (prefers-reduced-motion: reduce) {
+		animation: none;
+	}
+}
+
+/* --------------------------------------------------------------------------
+ * Mobile behaviour
+ * -------------------------------------------------------------------------- */
+@layer base {
+	html {
+		/* The Android webview reflows the viewport when the keyboard opens;
+		   without a stable height the sticky header jumps. */
+		-webkit-text-size-adjust: 100%;
+	}
+
+	body {
+		/* `manipulation` removes the 300ms double-tap delay without disabling
+		   scrolling. */
+		touch-action: manipulation;
+		-webkit-tap-highlight-color: transparent;
+		/* No pull-to-refresh and no rubber-banding: in a full-screen app the
+		   first reloads the page in the middle of an incident, the second makes
+		   the content look detached. */
+		overscroll-behavior-y: none;
+	}
+
+	/* No interaction may depend on hover. */
+	@media (hover: none) {
+		* {
+			-webkit-touch-callout: none;
+		}
+	}
+}
+
+/* Notches and gesture bar. `env()` is 0 outside a native context, so these
+   utilities are harmless in a desktop browser. */
+@utility safe-top {
+	padding-top: env(safe-area-inset-top);
+}
+
+@utility safe-bottom {
+	padding-bottom: env(safe-area-inset-bottom);
+}
+
+@utility safe-x {
+	padding-left: env(safe-area-inset-left);
+	padding-right: env(safe-area-inset-right);
+}
+
+/* Height of the bottom navigation bar, safe area included: scrollable views
+   use it so they never hide their last element. */
+@utility pb-nav {
+	padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
+}
+
+/* A virtualised list has to anchor its own scrolling, otherwise the browser
+   compensates for insertions and log following turns erratic. */
+@utility no-scroll-anchor {
+	overflow-anchor: none;
+}
+
+/* svelte-sonner renders the toaster fixed, outside any container of ours:
+   this is where we push it below the status bar. */
+[data-sonner-toaster][data-y-position='top'] {
+	top: calc(env(safe-area-inset-top) + 0.75rem) !important;
+}
+
+[data-sonner-toaster][data-y-position='bottom'] {
+	bottom: calc(env(safe-area-inset-bottom) + 4.25rem) !important;
+}

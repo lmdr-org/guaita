@@ -1,0 +1,18 @@
+# What makes the identity headers trustworthy: only the proxy may reach the
+# pod. Without this, any pod of the cluster could call itself an administrator.
+# Your network plugin has to enforce NetworkPolicies; flannel alone does not.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: guaita
+spec:
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+      ports:
+        - port: 3000

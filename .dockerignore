@@ -1,0 +1,14 @@
+.git
+.gitlab-ci.yml
+node_modules
+.svelte-kit
+build
+build-tauri
+src-tauri
+deploy
+.agents
+.vscode
+README.md
+.github
+docs
+implementation.md

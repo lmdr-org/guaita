@@ -1,0 +1,32 @@
+# Guaita behind a sign-in proxy: everybody acts with their own rights.
+#
+# Read every file of this folder before applying it: the names in
+# `account.yaml`, the host in `ingress.yaml` and the proxy in
+# `networkpolicy.yaml` are examples to replace with yours.
+#
+#   kubectl apply -k deploy/shared
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: guaita
+
+resources:
+  - ../local
+  - account.yaml
+  - ingress.yaml
+
+patches:
+  - path: identity.yaml
+  - path: networkpolicy.yaml
+  # The account stops reading by itself: it may only impersonate.
+  - patch: |
+      $patch: delete
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: ClusterRole
+      metadata:
+        name: guaita-reader
+  - patch: |
+      $patch: delete
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: ClusterRoleBinding
+      metadata:
+        name: guaita-reader

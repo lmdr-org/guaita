@@ -1,0 +1,15 @@
+# Nobody in the cluster may reach this pod: it answers without asking who is
+# there. `kubectl port-forward` does not come through the pod network, so it
+# still works, and it is the only way in.
+#
+# Never put an Ingress in front of `deploy/local`. `deploy/shared` is for that.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: guaita
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: guaita
+  policyTypes: [Ingress]
+  ingress: []

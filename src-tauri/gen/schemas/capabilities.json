@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"Permissions for the main window. Deliberately minimal: all cluster access goes through the Rust commands in this repository, not through a generic plugin.","local":true,"windows":["main"],"permissions":["core:default","os:allow-platform","os:allow-os-type","dialog:allow-open","fs:allow-read-text-file"]}}

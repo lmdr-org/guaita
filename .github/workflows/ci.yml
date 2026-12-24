@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm check
+      - run: pnpm test
+      # Three builds of one codebase. The static adapter refuses constructs the
+      # node one accepts, so each has to be built.
+      - run: pnpm build
+      - run: pnpm build:tauri
+      - run: pnpm build:demo
+      - name: Manifests
+        run: |
+          kubectl kustomize deploy/local > /dev/null
+          kubectl kustomize deploy/shared > /dev/null
